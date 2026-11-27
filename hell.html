@@ -239,16 +239,6 @@
               color: #a99;
               font: 12px sans-serif;
             }
-            body.jolt { animation: jolt 380ms steps(2, end); }
-            @keyframes jolt {
-              15% { transform: translate(-5px, 2px); }
-              35% { transform: translate(4px, -3px); }
-              55% { transform: translate(-3px, -1px); }
-              75% { transform: translate(5px, 3px); }
-            }
-            @media (prefers-reduced-motion: reduce) {
-              body.jolt { animation: none; }
-            }
           </style>
         </head>
         <body>
@@ -268,19 +258,15 @@
         popup.document.getElementById("audio-status").textContent =
           "Sound blocked or unavailable — press play.";
       });
+      shakePopup();
     });
 
     function shakePopup() {
       if (!popup || popup.closed) return;
 
-      const popupBody = popup.document.body;
-      popupBody.classList.remove("jolt");
-      void popupBody.offsetWidth;
-      popupBody.classList.add("jolt");
-
-      if (typeof popup.moveBy !== "function") return;
-
-      const offsets = [[-5, 0], [10, 2], [-10, -4], [5, 2]];
+      const startX = popup.screenX;
+      const startY = popup.screenY;
+      const offsets = [[-18, -10], [18, 10], [-14, 12], [14, -12], [-7, -4], [0, 0]];
       let step = 0;
       const timer = setInterval(() => {
         if (popup.closed || step === offsets.length) {
@@ -289,11 +275,12 @@
         }
 
         try {
-          popup.moveBy(...offsets[step++]);
+          const [x, y] = offsets[step++];
+          popup.moveTo(startX + x, startY + y);
         } catch {
           clearInterval(timer);
         }
-      }, 40);
+      }, 55);
     }
 
     setInterval(() => {
