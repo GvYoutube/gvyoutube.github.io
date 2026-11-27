@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>...</title>
+  <title>THE ROOM REMEMBERED</title>
   <style>
     :root {
       color-scheme: dark;
@@ -180,7 +180,7 @@
     <div class="message" id="message">DON'T TURN AROUND</div>
     <div class="figure" aria-hidden="true"></div>
   </main>
-  <p class="whisper" aria-hidden="true">it knows your name</p>
+  <p class="whisper" aria-hidden="true">it knows your nae</p>
   <button id="open-popup" type="button">OPEN THE DOOR</button>
   <script>
     const messages = [
@@ -209,76 +209,72 @@
         return;
       }
 
+      const popupStyles = document.querySelector("style").textContent;
       popup.document.open();
       popup.document.write(`<!doctype html>
         <html lang="en">
         <head>
           <meta charset="utf-8">
           <meta name="viewport" content="width=device-width, initial-scale=1">
-          <title>The room remembers</title>
-          <style>
-            * { box-sizing: border-box; }
-            body {
-              margin: 0;
-              min-height: 100vh;
-              display: grid;
-              place-items: center;
-              overflow: hidden;
-              color: #d9d2c7;
-              background: radial-gradient(#211010, #030303 70%);
-              font: 1.3rem Georgia, serif;
-            }
-            #message {
-              text-align: center;
-              letter-spacing: .18em;
-              text-shadow: 0 0 12px #a00;
-            }
-            #audio-status {
-              position: fixed;
-              bottom: 12px;
-              color: #a99;
-              font: 12px sans-serif;
-            }
-          </style>
+          <title>THE ROOM REMEMBERED</title>
+          <style>${popupStyles}</style>
         </head>
         <body>
-          <p id="message">DON'T TURN AROUND</p>
-          <p id="audio-status" role="status"></p>
+          <main class="room" aria-label="A dark room with a strange figure">
+            <div class="message" id="popup-message">DON'T TURN AROUND</div>
+            <div class="figure" aria-hidden="true"></div>
+          </main>
+          <p class="whisper" aria-hidden="true">it knows your nae</p>
         </body>
         </html>`);
       popup.document.close();
 
       const audio = popup.document.createElement("audio");
       audio.src = new URL("what.wav", window.location.href).href;
+      audio.autoplay = true;
       audio.loop = true;
       audio.volume = 0.35;
+      audio.hidden = true;
       popup.document.body.appendChild(audio);
       audio.play().catch(() => {
-        audio.controls = true;
-        popup.document.getElementById("audio-status").textContent =
-          "Sound blocked or unavailable — press play.";
+        console.warn("Popup audio autoplay was blocked or the audio file could not be loaded.");
       });
       shakePopup();
     });
 
     function shakePopup() {
-      if (!popup || popup.closed) return;
+      if (!popup || popup.closed || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
       const startX = popup.screenX;
       const startY = popup.screenY;
-      const offsets = [[-18, -10], [18, 10], [-14, 12], [14, -12], [-7, -4], [0, 0]];
-      let step = 0;
+      const screenLeft = screen.availLeft ?? 0;
+      const screenTop = screen.availTop ?? 0;
+      const maxX = screenLeft + Math.max(0, screen.availWidth - popup.outerWidth);
+      const maxY = screenTop + Math.max(0, screen.availHeight - popup.outerHeight);
+      const stopAt = Date.now() + 1100;
       const timer = setInterval(() => {
-        if (popup.closed || step === offsets.length) {
+        if (popup.closed) {
           clearInterval(timer);
           return;
         }
 
+        if (Date.now() >= stopAt) {
+          clearInterval(timer);
+          try {
+            popup.moveTo(startX, startY);
+          } catch {
+            console.warn("The browser did not allow the popup to return to its starting position.");
+          }
+          return;
+        }
+
         try {
-          const [x, y] = offsets[step++];
-          popup.moveTo(startX + x, startY + y);
+          const x = screenLeft + Math.random() * (maxX - screenLeft);
+          const y = screenTop + Math.random() * (maxY - screenTop);
+          popup.moveTo(Math.round(x), Math.round(y));
         } catch {
           clearInterval(timer);
+          console.warn("The browser did not allow the popup window to move.");
         }
       }, 55);
     }
@@ -288,7 +284,7 @@
       message.textContent = messages[index];
 
       if (popup && !popup.closed) {
-        popup.document.getElementById("message").textContent = messages[index];
+        popup.document.getElementById("popup-message").textContent = messages[index];
         shakePopup();
       }
     }, 4200);
