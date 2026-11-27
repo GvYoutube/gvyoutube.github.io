@@ -3,14 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>THE ROOM REMEMBERED</title>
+  <title>...</title>
   <style>
     :root {
       color-scheme: dark;
     }
+
     * {
       box-sizing: border-box;
     }
+
     body {
       min-height: 100vh;
       margin: 0;
@@ -23,6 +25,7 @@
       color: #d9d2c7;
       font-family: Georgia, "Times New Roman", serif;
     }
+
     body::before {
       content: "";
       position: fixed;
@@ -38,6 +41,7 @@
       mix-blend-mode: overlay;
       animation: staticShift .16s steps(2) infinite;
     }
+
     .room {
       position: relative;
       width: min(640px, 86vw);
@@ -54,6 +58,7 @@
         inset 0 0 18px #7d0000;
       isolation: isolate;
     }
+
     .room::after {
       content: "";
       position: absolute;
@@ -61,6 +66,7 @@
       border: 1px solid rgba(170, 20, 20, .08);
       animation: breathe 5s ease-in-out infinite;
     }
+
     .figure {
       position: relative;
       width: 86px;
@@ -72,6 +78,7 @@
       opacity: .92;
       animation: sway 7s ease-in-out infinite;
     }
+
     .figure::before {
       content: "";
       position: absolute;
@@ -87,6 +94,7 @@
         linear-gradient(#090808, #020202);
       box-shadow: 0 12px 18px #000;
     }
+
     .figure::after {
       content: "";
       position: absolute;
@@ -99,6 +107,7 @@
       background: #000;
       filter: blur(7px);
     }
+
     .message {
       position: absolute;
       z-index: 3;
@@ -110,6 +119,7 @@
       text-indent: .22em;
       text-shadow: 0 0 12px #a00;
     }
+
     .message::after {
       content: "";
       display: inline-block;
@@ -120,6 +130,7 @@
       background: #d9d2c7;
       animation: blink .8s steps(1) infinite;
     }
+
     .whisper {
       position: fixed;
       right: 18px;
@@ -132,41 +143,29 @@
       opacity: 0;
       animation: whisper 12s 3s infinite;
     }
-    #open-popup {
-      position: fixed;
-      z-index: 4;
-      top: 16px;
-      right: 16px;
-      padding: 10px 14px;
-      border: 1px solid #5d0d0d;
-      background: #080606;
-      color: #d9d2c7;
-      font: inherit;
-      letter-spacing: .12em;
-      cursor: pointer;
-    }
-    #open-popup:hover,
-    #open-popup:focus-visible {
-      border-color: #a00;
-      box-shadow: 0 0 14px #700;
-    }
+
     @keyframes sway {
       0%, 100% { transform: translateX(-3px) rotate(-.4deg); }
       50% { transform: translateX(3px) rotate(.4deg); }
     }
+
     @keyframes blink {
       50% { opacity: 0; }
     }
+
     @keyframes breathe {
       50% { inset: 6%; box-shadow: inset 0 0 30px rgba(100, 0, 0, .16); }
     }
+
     @keyframes staticShift {
       50% { transform: translateY(4px); }
     }
+
     @keyframes whisper {
       0%, 78%, 100% { opacity: 0; }
       82%, 88% { opacity: .8; }
     }
+
     @media (prefers-reduced-motion: reduce) {
       * {
         animation-duration: 1ms !important;
@@ -180,8 +179,7 @@
     <div class="message" id="message">DON'T TURN AROUND</div>
     <div class="figure" aria-hidden="true"></div>
   </main>
-  <p class="whisper" aria-hidden="true">it knows your nae</p>
-  <button id="open-popup" type="button">OPEN THE DOOR</button>
+  <p class="whisper" aria-hidden="true">it knows your name</p>
 
   <script>
     const messages = [
@@ -190,109 +188,16 @@
       "THE WALLS ARE CLOSER",
       "IT LEARNED YOUR VOICE",
       "YOU SHOULD NOT BE HERE",
-      "IT HEARS YOU",
+      "IT HEARS",
       "RUN"
     ];
 
     let index = 0;
-    let popup;
     const message = document.getElementById("message");
-
-    document.getElementById("open-popup").addEventListener("click", () => {
-      popup = window.open(
-        "about:blank",
-        "hauntedRoom",
-        "popup=yes,width=640,height=420"
-      );
-
-      if (!popup) {
-        alert("you're lucky.");
-        return;
-      }
-
-      const popupStyles = document.querySelector("style").textContent;
-      popup.document.open();
-      popup.document.write(`<!doctype html>
-        <html lang="en">
-        <head>
-          <meta charset="utf-8">
-          <meta name="viewport" content="width=device-width, initial-scale=1">
-          <title>THE ROOM REMEMBERED</title>
-          <style>${popupStyles}</style>
-        </head>
-        <body>
-          <main class="room" aria-label="A dark room with a strange figure">
-            <div class="message" id="popup-message">DON'T TURN AROUND</div>
-            <div class="figure" aria-hidden="true"></div>
-          </main>
-          <p class="whisper" aria-hidden="true">it knows your nae</p>
-        </body>
-        </html>`);
-      popup.document.close();
-
-      const audio = popup.document.createElement("audio");
-      audio.src = new URL("what.wav", window.location.href).href;
-      audio.autoplay = true;
-      audio.loop = true;
-      audio.volume = 0.35;
-      audio.hidden = true;
-      popup.document.body.appendChild(audio);
-      audio.play().catch(() => {
-        console.warn("Popup audio autoplay was blocked or the audio file could not be loaded.");
-      });
-
-      shakePopup();
-    });
-
-    function shakePopup() {
-      if (!popup || popup.closed ||
-          window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        return;
-      }
-
-      const startX = popup.screenX;
-      const startY = popup.screenY;
-      const screenLeft = screen.availLeft ?? 0;
-      const screenTop = screen.availTop ?? 0;
-      const maxX = screenLeft + Math.max(0, screen.availWidth - popup.outerWidth);
-      const maxY = screenTop + Math.max(0, screen.availHeight - popup.outerHeight);
-      const stopAt = Date.now() + 1100;
-
-      const timer = setInterval(() => {
-        if (popup.closed) {
-          clearInterval(timer);
-          return;
-        }
-
-        if (Date.now() >= stopAt) {
-          clearInterval(timer);
-          try {
-            popup.moveTo(startX, startY);
-          } catch {
-            console.warn("The browser did not allow the popup to return to its starting position.");
-          }
-          return;
-        }
-
-        try {
-          const x = screenLeft + Math.random() * (maxX - screenLeft);
-          const y = screenTop + Math.random() * (maxY - screenTop);
-          popup.moveTo(Math.round(x), Math.round(y));
-        } catch {
-          clearInterval(timer);
-          console.warn("The browser did not allow the popup window to move.");
-        }
-      }, 55);
-    }
 
     setInterval(() => {
       index = (index + 1) % messages.length;
       message.textContent = messages[index];
-
-      if (popup && !popup.closed) {
-        popup.document.getElementById("popup-message").textContent = messages[index];
-        shakePopup();
-      }
     }, 4200);
   </script>
 </body>
